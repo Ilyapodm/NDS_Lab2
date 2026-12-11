@@ -51,6 +51,7 @@ public:
 
 private:
     // keep the live count with the allocation so a failed build cleans up its own prefix
+    // use agrecation as well
     struct BufferDeleter {
         std::size_t capacity = 0;
         std::size_t size = 0;

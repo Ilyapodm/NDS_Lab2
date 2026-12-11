@@ -3,6 +3,7 @@ add_library(nds_lab2_containers INTERFACE
     array_sequence.hpp
     dynamic_array.hpp
     dynamic_array.tpp
+    pair.hpp
 )
 
 # consumers can include headers as containers/array_sequence.hpp
