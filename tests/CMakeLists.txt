@@ -28,3 +28,7 @@ target_link_libraries(nds_lab2_container_tests PRIVATE nds_lab2_containers GTest
 # register each googletest case separately in ctest
 include(GoogleTest)
 gtest_discover_tests(nds_lab2_container_tests)
+
+add_executable(nds_lab2_index_tests test_indexing.cpp)
+target_link_libraries(nds_lab2_index_tests PRIVATE nds_lab2_indexing GTest::gtest_main)
+gtest_discover_tests(nds_lab2_index_tests)

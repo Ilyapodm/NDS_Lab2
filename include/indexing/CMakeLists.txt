@@ -1,2 +1,6 @@
-# define the indexing library here once the index and indexed collection headers exist
-# use the dictionary targets and nds_lab1_set for groups of record ids
+add_library(nds_lab2_indexing INTERFACE
+    index.hpp
+    index_group.hpp
+)
+
+target_link_libraries(nds_lab2_indexing INTERFACE nds_lab2_dictionaries nds_lab1_set)
