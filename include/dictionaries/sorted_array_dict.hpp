@@ -72,6 +72,7 @@ private:
     ArraySequence<Entry> entries_;
 
     [[nodiscard]] std::size_t lower_bound(const Key& key) const {
+        // returns the first position, where the saved key is not before the searching key
         std::size_t first = 0;
         std::size_t last = size();
         while (first < last) {
@@ -86,7 +87,7 @@ private:
     }
 
     [[nodiscard]] bool matches_at(std::size_t position, const Key& key) const {
-        // lower_bound has already established that the stored key does not precede key
+        // lower_bound has already established that the stored key does not precede key, so don't need 2 compares
         return position < size() && !compare_(key, entries_[position].key);
     }
 

@@ -36,6 +36,7 @@ public:
     }
 
     virtual bool insert(const Key& key, Value&& value) = 0;
+    // PERF it makes 2 "find" when 'const Value&', but end up writing general interface
     bool insert(const Key& key, const Value& value) requires std::is_copy_constructible_v<Value> {
         if (find(key)) {
             return false;
