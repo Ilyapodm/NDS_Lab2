@@ -63,6 +63,10 @@ public:
     // overload resolution selects the slot from the tag type
     using Slots::get...;  // allow overloads appear in public 
 
+    [[nodiscard]] bool has_entries() const {
+        return ((!static_cast<const Slots&>(*this).index_.empty()) || ...);
+    }
+
     // get the reference to base Slot object, exctact key from the slot's index, put it in PreparedKey
     // then fold this for all Slots to get PreparedKeys. 
     template <typename Record>

@@ -38,6 +38,11 @@ public:
         }
     }
 
+    [[nodiscard]] bool empty() const {
+        require_dictionary();
+        return dictionary_->empty();
+    }
+
     [[nodiscard]] Key extract_key(const Record& record) const {
         require_dictionary();
         return extractor_(record);
