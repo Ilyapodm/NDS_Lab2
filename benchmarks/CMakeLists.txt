@@ -1,1 +1,6 @@
-# define the standalone benchmark executable here once both dictionary backends exist
+add_library(nds_lab2_benchmark STATIC student_benchmark.cpp student_benchmark.hpp)
+target_include_directories(nds_lab2_benchmark PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(nds_lab2_benchmark PUBLIC nds_lab2_students)
+
+add_executable(bench_students benchmark.cpp)
+target_link_libraries(bench_students PRIVATE nds_lab2_benchmark)

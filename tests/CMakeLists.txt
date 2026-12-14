@@ -32,3 +32,7 @@ gtest_discover_tests(nds_lab2_container_tests)
 add_executable(nds_lab2_index_tests test_indexing.cpp test_indexed_collection.cpp)
 target_link_libraries(nds_lab2_index_tests PRIVATE nds_lab2_indexing GTest::gtest_main)
 gtest_discover_tests(nds_lab2_index_tests)
+
+add_executable(nds_lab2_student_tests test_student_catalog.cpp test_student_benchmark.cpp)
+target_link_libraries(nds_lab2_student_tests PRIVATE nds_lab2_benchmark GTest::gtest_main)
+gtest_discover_tests(nds_lab2_student_tests)
