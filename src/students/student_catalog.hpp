@@ -1,6 +1,6 @@
 #pragma once
 
-#include "containers/pair.hpp"
+#include "containers/pair.hpp"  // for ByLastNameAndYear key
 #include "indexing/indexed_collection.hpp"
 #include "student.hpp"
 
@@ -10,6 +10,7 @@
 
 namespace students {
 
+// how to store dicts
 enum class Backend { avl, sorted_array };
 
 struct GenerationOptions {
@@ -21,6 +22,7 @@ struct GenerationOptions {
 
 namespace detail {
 
+// tags
 struct ById {};
 struct ByYear {};
 struct ByFirstName {};
@@ -36,6 +38,8 @@ using id_slot = slot<ById, int>;
 
 } // namespace detail
 
+
+// collection of students + 1 avl index (id)
 class StudentRoster {
 public:
     StudentRoster();
@@ -51,6 +55,7 @@ private:
 };
 
 [[nodiscard]] StudentRoster generate_students(const GenerationOptions& options);
+
 
 class StudentCatalog {
 public:

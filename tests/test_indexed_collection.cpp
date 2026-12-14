@@ -23,6 +23,9 @@ struct ByYear {};
 using ids = Set<RecordId>;
 using author_index = Index<Book, std::string>;
 using year_index = Index<Book, int>;
+using books_by_author = IndexedCollection<Book, IndexSlot<ByAuthor, author_index>>;
+using books_by_author_and_year =
+    IndexedCollection<Book, IndexSlot<ByAuthor, author_index>, IndexSlot<ByYear, year_index>>;
 
 auto make_author_slot() {
     return IndexSlot(ByAuthor{}, author_index(
@@ -30,7 +33,7 @@ auto make_author_slot() {
 }
 
 TEST(IndexedCollection, AppendStoresRecordsAndUpdatesIndexes) {
-    IndexedCollection books(IndexGroup(
+    books_by_author_and_year books(IndexGroup(
         make_author_slot(), IndexSlot(ByYear{}, year_index(
             &Book::year, std::make_unique<SortedArrayDict<int, ids>>()))));
 
@@ -119,7 +122,7 @@ TEST(IndexedCollection, FailedKeyExtractionLeavesCollectionEmpty) {
         }
         return book.year;
     };
-    IndexedCollection books(IndexGroup(
+    books_by_author_and_year books(IndexGroup(
         make_author_slot(), IndexSlot(ByYear{}, year_index(
             extract_year, std::make_unique<SortedArrayDict<int, ids>>()))));
 
@@ -137,7 +140,7 @@ TEST(IndexedCollection, FailedIndexUpdateRemovesAppendedRecord) {
         }
         return left < right;
     };
-    IndexedCollection books(IndexGroup(
+    books_by_author_and_year books(IndexGroup(
         make_author_slot(), IndexSlot(ByYear{}, year_index(
             &Book::year, std::make_unique<SortedArrayDict<int, ids>>(compare_year)))));
 
@@ -163,7 +166,7 @@ TEST(IndexedCollection, RejectsIndexesWithExistingEntries) {
     IndexGroup indexes(make_author_slot());
     indexes.insert(Book{"Lem", 1961}, 0);
 
-    EXPECT_THROW((void)IndexedCollection{std::move(indexes)}, std::invalid_argument);
+    EXPECT_THROW((void)books_by_author{std::move(indexes)}, std::invalid_argument);
 }
 
 } // namespace

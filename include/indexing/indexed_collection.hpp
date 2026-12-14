@@ -14,9 +14,11 @@ class IndexedCollection { // check for all Slots
                   "collection and indexes must use the same record type");
 
 public:
+    // empty constructor from ready IndexGroup
     explicit IndexedCollection(IndexGroup<Slots...> indexes)
         : IndexedCollection(ArraySequence<Record>{}, std::move(indexes)) {}
 
+    // constructor from the array_seq and empty, but ready indexGroup
     IndexedCollection(ArraySequence<Record> records, IndexGroup<Slots...> indexes)
         : records_(std::move(records)), indexes_(std::move(indexes)) {
         if (indexes_.has_entries()) {
@@ -66,7 +68,3 @@ private:
     ArraySequence<Record> records_;
     IndexGroup<Slots...> indexes_;
 };
-
-template <typename FirstSlot, typename... Slots>
-IndexedCollection(IndexGroup<FirstSlot, Slots...>)
-    -> IndexedCollection<typename FirstSlot::index_type::record_type, FirstSlot, Slots...>;
