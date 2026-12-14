@@ -15,6 +15,7 @@
 namespace students {
 namespace {
 
+// create dict -> put into index -- add tag --> return IndexSlot
 template <typename Key, typename Tag, typename Extractor>
 auto make_slot(Tag tag, Extractor extractor, Backend backend) {
     using group_type = Set<RecordId>;

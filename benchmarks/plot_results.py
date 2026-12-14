@@ -90,7 +90,7 @@ def draw_build(summary, sizes, repeats, output):
         axis.set_xlabel("Студенты, n")
         axis.set_yscale("log")
     axes[0].set_ylabel("Время построения, мс")
-    figure.suptitle(f"Построение пяти индексов · медиана из {repeats} повторов")
+    figure.suptitle(f"Построение индексов · медиана из {repeats} повторов")
     figure.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncols=2, frameon=False)
     figure.savefig(output, dpi=160)
     plt.close(figure)
@@ -126,7 +126,7 @@ def main():
     output_dir.mkdir(parents=True, exist_ok=True)
 
     with (output_dir / "students_medians.csv").open("w", encoding="utf-8", newline="") as output:
-        writer = csv.writer(output)
+        writer = csv.writer(output, lineterminator="\n")
         writer.writerow(["n", "order", "operation", "backend", "repeats", "median_total_ms", "median_ns_per_operation"])
         for key, values in summary.items():
             writer.writerow([*key, repeats, *values])
