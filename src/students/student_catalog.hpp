@@ -76,6 +76,8 @@ public:
     [[nodiscard]] Set<RecordId> find_score_range(double lower, double upper) const;
 
 private:
+    StudentCatalog(ArraySequence<Student> records, Backend backend);
+
     Backend backend_;
     IndexedCollection<Student, detail::id_slot, detail::slot<detail::ByYear, int>,
                       detail::slot<detail::ByFirstName, std::string>,

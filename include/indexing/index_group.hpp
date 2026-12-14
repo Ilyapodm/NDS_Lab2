@@ -86,22 +86,23 @@ public:
 
     // pass keys prepared by this group and use nonthrowing comparisons for rollback
     void insert_prepared(const PreparedKeys& prepared, RecordId id) {
-        if constexpr (sizeof...(Slots) > 0) {
+        if constexpr (sizeof...(Slots) > 0) {  // sizeof... - the number of elements in package
             insert_next<Slots...>(prepared, id);
         }
     }
 
 private:
-    template <typename Slot, typename... Remaining>
+    template <typename Slot, typename... Remaining>  // devide the first and the other element of package
     void insert_next(const PreparedKeys& prepared, RecordId id) {
-        auto& index = static_cast<Slot&>(*this).index_;
-        const auto& key = static_cast<const PreparedKey<Slot>&>(prepared).key;
-        const auto change = index.insert(key, id);
+        auto& index = static_cast<Slot&>(*this).index_;  // get the index
+        const auto& key = static_cast<const PreparedKey<Slot>&>(prepared).key;  // get the key of one object
+        const auto change = index.insert(key, id);  // insert in index
 
+        // when Remaining is 0 temp, sizeof = 0, stop the reccursion
         if constexpr (sizeof...(Remaining) > 0) {
             // each recursive call keeps its completed change for reverse-order rollback
             try {
-                insert_next<Remaining...>(prepared, id);
+                insert_next<Remaining...>(prepared, id);  // recursion
             } catch (...) {
                 index.undo_insert(key, id, change);
                 throw;

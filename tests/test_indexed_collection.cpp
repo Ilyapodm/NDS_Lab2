@@ -56,6 +56,62 @@ TEST(IndexedCollection, AppendStoresRecordsAndUpdatesIndexes) {
     EXPECT_TRUE(range.contains(1));
 }
 
+TEST(IndexedCollection, BuildsIndexesFromSequenceInOriginalOrder) {
+    ArraySequence<Book> records;
+    records.append(Book{"Lem", 1961});
+    records.append(Book{"Lem", 1959});
+    records.append(Book{"Clarke", 1961});
+
+    IndexedCollection books(records, IndexGroup(
+        make_author_slot(), IndexSlot(ByYear{}, year_index(
+            &Book::year, std::make_unique<SortedArrayDict<int, ids>>()))));
+
+    ASSERT_EQ(books.size(), 3u);
+    EXPECT_EQ(books.at(0).year, 1961);
+    EXPECT_EQ(books.at(1).year, 1959);
+    EXPECT_EQ(books.at(2).author, "Clarke");
+
+    const auto lem = books.get(ByAuthor{}).find("Lem");
+    ASSERT_TRUE(lem);
+    EXPECT_EQ(lem->get().size(), 2u);
+    EXPECT_TRUE(lem->get().contains(0));
+    EXPECT_TRUE(lem->get().contains(1));
+
+    const auto year = books.get(ByYear{}).find(1961);
+    ASSERT_TRUE(year);
+    EXPECT_EQ(year->get().size(), 2u);
+    EXPECT_TRUE(year->get().contains(0));
+    EXPECT_TRUE(year->get().contains(2));
+
+    EXPECT_EQ(books.append({"Clarke", 1968}), 3u);
+    EXPECT_EQ(records.size(), 3u);
+}
+
+TEST(IndexedCollection, FailedBuildPreservesCopiedSource) {
+    ArraySequence<Book> records;
+    records.append(Book{"Lem", 1961});
+    records.append(Book{"Clarke", 1968});
+
+    auto extract_year = [](const Book& book) {
+        if (book.year == 1968) {
+            throw std::runtime_error("failed to extract year");
+        }
+        return book.year;
+    };
+    auto indexes = IndexGroup(make_author_slot(), IndexSlot(ByYear{}, year_index(
+        extract_year, std::make_unique<SortedArrayDict<int, ids>>())));
+
+    EXPECT_THROW((void)IndexedCollection(records, std::move(indexes)), std::runtime_error);
+    ASSERT_EQ(records.size(), 2u);
+    EXPECT_EQ(records[0].author, "Lem");
+    EXPECT_EQ(records[1].year, 1968);
+
+    IndexedCollection books(std::move(records), IndexGroup(make_author_slot()));
+    const auto found = books.get(ByAuthor{}).find("Clarke");
+    ASSERT_TRUE(found);
+    EXPECT_TRUE(found->get().contains(1));
+}
+
 TEST(IndexedCollection, FailedKeyExtractionLeavesCollectionEmpty) {
     auto extract_year = [](const Book& book) {
         if (book.year == 0) {

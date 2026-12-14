@@ -63,10 +63,13 @@ void validate_student(const Student& student) {
     validate_score(student.average_score);
 }
 
-void copy_records(const auto& source, auto& destination) {
+ArraySequence<Student> copy_records(const auto& source) {
+    ArraySequence<Student> records;
+    records.reserve(source.size());
     for (RecordId position = 0; position < source.size(); ++position) {
-        destination.append(source.at(position));
+        records.append(source.at(position));
     }
+    return records;
 }
 
 struct FirstName {
@@ -142,8 +145,11 @@ StudentCatalog generate_student_catalog(const GenerationOptions& options, Backen
 }
 
 StudentCatalog::StudentCatalog(Backend backend)
+    : StudentCatalog(ArraySequence<Student>{}, backend) {}
+
+StudentCatalog::StudentCatalog(ArraySequence<Student> records, Backend backend)
     : backend_(backend),
-      records_(IndexGroup(
+      records_(std::move(records), IndexGroup(
           make_slot<int>(detail::ById{}, &Student::id, backend),
           make_slot<int>(detail::ByYear{}, &Student::birth_year, backend),
           make_slot<std::string>(detail::ByFirstName{}, &Student::first_name, backend),
@@ -154,14 +160,10 @@ StudentCatalog::StudentCatalog(Backend backend)
           make_slot<double>(detail::ByScore{}, &Student::average_score, backend))) {}
 
 StudentCatalog::StudentCatalog(const StudentRoster& roster, Backend backend)
-    : StudentCatalog(backend) {
-    copy_records(roster, records_);
-}
+    : StudentCatalog(copy_records(roster), backend) {}
 
 StudentCatalog StudentCatalog::reindexed(Backend backend) const {
-    StudentCatalog catalog(backend);
-    copy_records(*this, catalog.records_);
-    return catalog;
+    return StudentCatalog(copy_records(*this), backend);
 }
 
 RecordId StudentCatalog::append(Student student) {
